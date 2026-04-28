@@ -1,0 +1,177 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage{geometry}
+\geometry{a4paper, margin=1in}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc, fit, backgrounds}
+\usepackage{hyperref}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{float}
+
+\title{\textbf{ERWIN: Conversational MetaHuman Interface\\Technical Documentation \& Process Flow}}
+\author{System Architecture \& AI Integration}
+\date{\today}
+
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2
+}
+\lstset{style=mystyle}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+
+\section{Introduction}
+ERWIN is an advanced, real-time conversational AI system designed to drive 3D animated characters (such as Unreal Engine MetaHumans) interactively. This document provides a comprehensive technical overview of the system's architecture, from the initial user input in the graphical interface to the final generation of synchronized speech audio and facial blendshapes transmitted to the 3D engine.
+
+\section{High-Level Architecture}
+The system is bifurcated into two primary operational domains:
+\begin{enumerate}
+    \item \textbf{The Frontend / App Layer (\texttt{erwin\_app.py}):} Handles the UI, state management, queue orchestration, Text-to-Speech (TTS), and LiveLink transmission.
+    \item \textbf{The ML Backend (\texttt{erwin\_all\_in\_one.py}):} A Flask-based API running locally that hosts the Sequence-to-Sequence Transformer model responsible for "Audio-to-Face" feature extraction and inference.
+\end{enumerate}
+
+\section{End-to-End Process Flow}
+
+The following diagram illustrates the complete chronological lifecycle of a single conversation turn.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=1.5cm and 2cm,
+    box/.style={rectangle, draw, fill=blue!10, rounded corners, text width=3cm, text centered, minimum height=1.2cm},
+    action/.style={rectangle, draw, fill=orange!10, text width=3cm, text centered, minimum height=1.2cm},
+    ml/.style={rectangle, draw, fill=green!10, text width=3.5cm, text centered, minimum height=1.2cm},
+    output/.style={ellipse, draw, fill=red!10, text width=2.5cm, text centered, minimum height=1cm},
+    arrow/.style={-{Stealth[scale=1.2]}, thick}
+]
+
+% Nodes
+\node (user) [box] {User Input\\(Tkinter Terminal)};
+\node (llm) [action, below=of user] {LLM Processing\\(\texttt{turn\_processing.py})};
+\node (vector) [action, right=of llm] {Vector DB / Memory};
+\node (tts) [action, below=of llm] {TTS Generation Queue};
+\node (api_send) [action, below=of tts] {Audio Sent to ML Backend};
+\node (ml_extract) [ml, right=of api_send] {Librosa Feature Extraction\\(MFCC \& Autocorr)};
+\node (ml_infer) [ml, below=of ml_extract] {Seq2Seq Transformer\\(Predicts 68 Blendshapes)};
+\node (playback) [box, left=of ml_infer] {\texttt{audio\_face\_workers.py}\\Sync Queue};
+\node (audio_out) [output, below left=of playback] {Speaker\\Audio Playback};
+\node (ue_out) [output, below right=of playback] {Unreal Engine\\LiveLink (UDP)};
+
+% Arrows
+\draw [arrow] (user) -- (llm);
+\draw [arrow, <->] (llm) -- node[above, font=\footnotesize] {Context Retrieve/Store} (vector);
+\draw [arrow] (llm) -- node[right, font=\footnotesize] {Text Stream} (tts);
+\draw [arrow] (tts) -- node[right, font=\footnotesize] {Audio Bytes} (api_send);
+\draw [arrow] (api_send) -- (ml_extract);
+\draw [arrow] (ml_extract) -- (ml_infer);
+\draw [arrow] (ml_infer) -- node[above, font=\footnotesize] {Blendshapes Array} (playback);
+\draw [arrow] (api_send.west) -| node[above, font=\footnotesize, pos=0.2] {Audio Bytes} (playback.north);
+\draw [arrow] (playback) -- (audio_out);
+\draw [arrow] (playback) -- (ue_out);
+
+\end{tikzpicture}
+\caption{End-to-end data flow from user text to MetaHuman animation.}
+\label{fig:flowchart}
+\end{figure}
+
+\subsection{Phase 1: User Input \& Context Assembly}
+The interaction begins in \texttt{erwin\_app.py}. The user submits a text string via the Tkinter terminal. The UI thread immediately delegates the processing to a background thread to prevent freezing. 
+\begin{itemize}
+    \item \textbf{Context Retrieval:} In \texttt{utils/llm/turn\_processing.py}, the system first checks if the Vector Database is enabled. If so, it embeds the user's input and retrieves relevant past conversational context to append to the system prompt.
+    \item \textbf{Queue Flushing:} To allow for immediate interruption, any existing audio or animation queues from a previous response are flushed, and pygame audio playback is halted.
+\end{itemize}
+
+\subsection{Phase 2: LLM Inference \& Text Streaming}
+The system connects to the configured Large Language Model (e.g., OpenRouter or a local instance) using settings defined in \texttt{config.py}. 
+As the LLM generates tokens, the response is streamed. Once a sufficient "chunk" of text is generated (defined by \texttt{FLUSH\_TOKEN\_COUNT} or punctuation breaks), that chunk is pushed into the \textbf{chunk\_queue} for immediate voice synthesis, minimizing latency.
+
+\subsection{Phase 3: Text-to-Speech (TTS) Generation}
+A background worker continuously monitors the \texttt{chunk\_queue}. When a text chunk arrives, it hits the TTS endpoint (e.g., \texttt{LOCAL\_TTS\_URL}). The endpoint returns raw audio bytes (usually a WAV format buffer). This audio payload is then placed into the \textbf{audio\_queue}.
+
+\subsection{Phase 4: Audio-to-Face Inference (The ML Backend)}
+The most complex part of the system is determining facial movements from the generated audio. The audio bytes are sent via an HTTP POST request to \texttt{erwin\_all\_in\_one.py} on port 5000 (\texttt{/audio\_to\_blendshapes}).
+
+\subsubsection{Feature Extraction}
+The ML backend first decodes the audio using \texttt{librosa}. It resamples the audio to 88,200 Hz. The audio is then chunked into overlapping frames (to achieve 60 FPS precision). For each frame, it extracts:
+\begin{itemize}
+    \item \textbf{MFCCs:} 23 Mel-Frequency Cepstral Coefficients, capturing the phonetic envelope.
+    \item \textbf{Autocorrelation:} 187 coefficients, capturing pitch and rhythmic structure.
+    \item \textbf{Deltas:} The first and second order derivatives of the above, capturing dynamic change over time.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=1cm and 2cm,
+    block/.style={rectangle, draw, fill=blue!5, text width=3.5cm, text centered, minimum height=1cm},
+    arrow/.style={-{Stealth[scale=1.2]}, thick}
+]
+
+\node (audio) [block] {Raw Audio Stream};
+\node (resample) [block, right=of audio] {Resample (88.2 kHz)};
+\node (frames) [block, right=of resample] {Windowing (60 FPS)};
+\node (mfcc) [block, below left=0.5cm and -1.5cm of frames] {Extract MFCC + Deltas};
+\node (auto) [block, below right=0.5cm and -1.5cm of frames] {Extract Autocorrelation};
+\node (concat) [block, below=2cm of frames] {Concatenate Features\\(Dim: 256)};
+
+\draw [arrow] (audio) -- (resample);
+\draw [arrow] (resample) -- (frames);
+\draw [arrow] (frames) -| (mfcc);
+\draw [arrow] (frames) -| (auto);
+\draw [arrow] (mfcc) |- (concat);
+\draw [arrow] (auto) |- (concat);
+
+\end{tikzpicture}
+\caption{Audio Feature Extraction Pipeline.}
+\label{fig:extraction}
+\end{figure}
+
+\subsubsection{Seq2Seq Transformer Model}
+The extracted 256-dimensional feature vector is passed to a custom PyTorch Sequence-to-Sequence (Seq2Seq) model.
+\begin{itemize}
+    \item \textbf{Encoder:} Consists of 8 Transformer layers with 16 attention heads. It processes the audio features using Multi-Head Attention (with Rotary Positional Embeddings - RoPE) to establish temporal context.
+    \item \textbf{Decoder:} Maps the encoder's understanding to the output dimension (68 blendshapes).
+    \item \textbf{Smoothing:} The backend ensures smooth transitions by applying linear blending between overlapping audio chunks, mathematical easing (fade in/out) at the start and end of speech, and explicitly zeroing out non-speech blendshapes (like eye blinking) to prevent jitter.
+\end{itemize}
+
+\subsection{Phase 5: Synchronization and LiveLink Transmission}
+Once the \texttt{audio\_face\_workers.py} receives the 68-dimensional facial data back from the API, it possesses both the \textbf{Audio Bytes} and the \textbf{Animation Frames}.
+
+The worker enters a playback loop:
+\begin{enumerate}
+    \item The audio bytes are loaded into \texttt{pygame} and playback begins.
+    \item Simultaneously, a loop iterates through the generated facial data at 60 frames per second.
+    \item For each frame, the 68 blendshape values are packed into a UDP packet formatted for the Unreal Engine LiveLink protocol.
+    \item The packet is fired over the network (via \texttt{send\_to\_unreal.py}) to Unreal Engine, which directly updates the MetaHuman's face in real-time.
+\end{enumerate}
+If \texttt{ENABLE\_EMOTE\_CALLS} is true, the system also triggers \texttt{startspeaking} and \texttt{stopspeaking} emotes over a separate socket connection to drive body language in tandem with the speech.
+
+\section{Conclusion}
+ERWIN successfully bridges the gap between Large Language Models and real-time 3D animation. By leveraging a highly asynchronous, queue-based architecture alongside a performant PyTorch Transformer model, it maintains conversational fluidity while generating complex facial animations in real-time.
+
+\end{document}
