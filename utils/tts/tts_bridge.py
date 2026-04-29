@@ -33,36 +33,40 @@ def tts_worker(chunk_queue, audio_queue, USE_LOCAL_AUDIO=True, VOICE_NAME=None, 
     """
     while True:
         chunk = chunk_queue.get()
+        # Sentinel value -- shut the worker down.
         if chunk is None:
             break
 
-        # Skip if the chunk is empty or only punctuation/whitespace.
+        # Skip empty / punctuation-only chunks; the LLM occasionally emits
+        # bare commas or trailing whitespace which the TTS would render
+        # as a long awkward silence.
         if not chunk.strip() or all(c in string.punctuation or c.isspace() for c in chunk):
             chunk_queue.task_done()
             continue
 
         if USE_COMBINED_ENDPOINT:
-            # Use the combined endpoint: one call returns both audio and blendshapes.
+            # Single round trip -- the local Kokoro server returns the
+            # audio and the blendshapes from one HTTP call.
             audio_bytes, blendshapes = get_tts_with_blendshapes(chunk, VOICE_NAME)
             if audio_bytes and blendshapes:
                 audio_queue.put((audio_bytes, blendshapes))
             else:
-                print("❌ Failed to retrieve audio and blendshapes for chunk:", chunk)
+                print("[tts_bridge] Combined endpoint returned nothing for chunk:", chunk)
         else:
-            # Generate audio using the chosen TTS engine.
+            # Two-step path: synthesise audio first, then send it to the
+            # audio-to-face backend for blendshapes.
             if USE_LOCAL_AUDIO:
                 audio_bytes = call_local_tts(chunk)
             else:
                 audio_bytes = get_elevenlabs_audio(chunk, VOICE_NAME)
 
             if audio_bytes:
-                # Retrieve facial/blendshape data using the separate API.
                 facial_data = send_audio_to_erwin(audio_bytes)
                 if facial_data:
                     audio_queue.put((audio_bytes, facial_data))
                 else:
-                    print("❌ Failed to get facial data for chunk:", chunk)
+                    print("[tts_bridge] Audio-to-face backend returned nothing for chunk:", chunk)
             else:
-                print("❌ TTS generation failed for chunk:", chunk)
+                print("[tts_bridge] TTS generation failed for chunk:", chunk)
 
         chunk_queue.task_done()

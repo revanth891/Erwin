@@ -121,30 +121,58 @@ def smooth_facial_data(facial_data: list) -> list:
     return smoothed_data
 
 
-def send_pre_encoded_data_to_unreal(encoded_facial_data: List[bytes], start_event, fps: int, socket_connection=None):
+def send_pre_encoded_data_to_unreal(encoded_facial_data: List[bytes],
+                                    start_event, fps: int,
+                                    socket_connection=None):
+    """Stream pre-encoded LiveLink packets to Unreal at a fixed FPS.
+
+    Parameters
+    ----------
+    encoded_facial_data : list[bytes]
+        Output of `pre_encode_facial_data` -- one ready-to-send packet
+        per frame, including blend-in and blend-out.
+    start_event : threading.Event
+        Allows the caller (typically the audio playback worker) to gate
+        the very first packet on the audio actually starting, so the
+        face never moves before the voice does.
+    fps : int
+        Target frame rate (60 in normal use).
+    socket_connection : socket | None
+        If `None`, a fresh UDP socket is opened and closed automatically.
+
+    Each frame's deadline is computed against the start of playback rather
+    than by sleeping for a fixed period, which keeps timing drift from
+    accumulating over long utterances. If we are already late by more
+    than one frame, that frame is dropped rather than queueing up.
+    """
     try:
         own_socket = False
         if socket_connection is None:
             socket_connection = create_socket_connection()
             own_socket = True
 
-        start_event.wait()  
-        frame_duration = 1 / fps  
-        start_time = time.time()  
+        # Block until the audio side signals it has started playing.
+        start_event.wait()
+        frame_duration = 1 / fps
+        start_time = time.time()
 
         for frame_index, frame_data in enumerate(encoded_facial_data):
             current_time = time.time()
             elapsed_time = current_time - start_time
-            expected_time = frame_index * frame_duration 
+            expected_time = frame_index * frame_duration
             if elapsed_time < expected_time:
+                # On schedule -- sleep just long enough to hit the deadline.
                 time.sleep(expected_time - elapsed_time)
             elif elapsed_time > expected_time + frame_duration:
+                # More than one frame behind -- drop this frame to catch up.
                 continue
 
-            socket_connection.sendall(frame_data)  
+            socket_connection.sendall(frame_data)
 
     except KeyboardInterrupt:
+        # Allow Ctrl+C to break the loop cleanly without a stack trace.
         pass
     finally:
+        # Only close sockets we opened ourselves.
         if own_socket:
             socket_connection.close()

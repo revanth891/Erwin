@@ -88,6 +88,9 @@ def process_turn(
     Returns:
       list: The updated chat history.
     """
+    # Rebuild the system prompt for this turn. With vector-DB memory we
+    # inject the most-similar past turns; without it we just stamp the
+    # current UTC time so the model knows when "now" is.
     if llm_config.get("USE_VECTOR_DB"):
         llm_config["system_message"] = update_system_message_with_context(
             user_input, base_system_message, vector_db, top_n=top_n
@@ -98,21 +101,30 @@ def process_turn(
             base_system_message + "\nThe current time and date is: " + current_time
         )
 
+    # Cancel the previous turn if asked to (the default lets the user
+    # interrupt mid-utterance), otherwise wait for the pipeline to drain.
     if flush:
         flush_queue(chunk_queue)
         flush_queue(audio_queue)
     else:
         wait_until_idle(chunk_queue, audio_queue)
 
+    # Stop any audio still playing from the previous turn so we do not
+    # talk over ourselves.
     if pygame.mixer.get_init():
         pygame.mixer.stop()
 
+    # Stream the LLM response. `stream_llm_chunks` blocks until the
+    # response is complete and the chunk queue has been drained.
     full_response = stream_llm_chunks(user_input, chat_history, chunk_queue, config=llm_config)
 
+    # Append this turn to both the rolling and full histories.
     new_turn = {"input": user_input, "response": full_response}
     chat_history.append(new_turn)
     full_history.append(new_turn)
 
+    # Persist. The `ai_id` branch keeps separate logs when the front-end
+    # drives multiple personas in parallel.
     if ai_id is None:
         save_full_chat_history(full_history)
         updated_chat_history = build_rolling_history(full_history)
@@ -122,6 +134,8 @@ def process_turn(
         updated_chat_history = build_rolling_history_ai(ai_id, full_history)
         save_rolling_history_ai(ai_id, updated_chat_history)
 
+    # Push the completed exchange into the vector store so it can be
+    # retrieved on future turns.
     if llm_config.get("USE_VECTOR_DB"):
         add_exchange_to_vector_db(user_input, full_response, vector_db)
 
