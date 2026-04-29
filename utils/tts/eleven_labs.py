@@ -1,3 +1,11 @@
+"""
+ElevenLabs cloud TTS client.
+
+Returns raw WAV bytes for a given chunk of text using the configured
+voice. The bytes contract matches the local TTS so callers do not
+branch on provider.
+"""
+
 import io
 import json
 import requests

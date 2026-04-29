@@ -1,4 +1,14 @@
 # send_to_unreal.py
+"""
+LiveLink streamer.
+
+Pre-encodes the entire 60 FPS facial-animation buffer for a chunk
+before playback starts, then ticks through it one packet per frame
+with wall-clock timing. The blend-in / blend-out frames are computed
+here so the speaking face transitions cleanly to and from the idle
+loop.
+"""
+
 import time
 from typing import List
 

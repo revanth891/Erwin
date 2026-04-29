@@ -1,3 +1,13 @@
+"""
+Flask-based audio-to-face backend.
+
+Combines, in a single file: the runtime config, the Seq2Seq Transformer
+architecture, the librosa-driven audio feature extractor, the chunked
+inference pipeline (with smoothing, easing and blink injection), and a
+single Flask route `/audio_to_blendshapes` that returns 60 FPS
+blendshape vectors as JSON. Spawned automatically by `erwin_app.py`.
+"""
+
 # Erwin All-in-One Script
 # Combines: config, model architecture, audio feature extraction, audio processing, and Flask API
 #

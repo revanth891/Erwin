@@ -1,3 +1,9 @@
+"""
+CSV writer for captured blendshape streams, in the same column
+layout as Apple's Live Link Face app so the files can be replayed
+side-by-side with iPhone captures during evaluation.
+"""
+
 import numpy as np
 import pandas as pd
 import io

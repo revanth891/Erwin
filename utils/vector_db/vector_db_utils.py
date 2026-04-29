@@ -1,8 +1,11 @@
-# This software is licensed under a **dual-license model**
-# For individuals and businesses earning **under $1M per year**, this software is licensed under the **MIT License**
-# Businesses or organizations with **annual revenue of $1,000,000 or more** must obtain permission to use this software commercially.
-
 # utils/vector_db/vector_db_utils.py
+
+"""
+Helpers that bridge the conversation loop and the vector store.
+
+Fetches embeddings for the user input, retrieves related past turns,
+and rewrites the system prompt with the resulting context.
+"""
 
 from datetime import datetime, timezone
 from utils.vector_db.get_embedding import get_embedding  

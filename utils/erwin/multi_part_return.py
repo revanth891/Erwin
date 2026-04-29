@@ -1,3 +1,11 @@
+"""
+Client for the combined TTS + blendshapes endpoint.
+
+When `USE_COMBINED_ENDPOINT` is on, this returns audio bytes and
+facial data in a single round trip, removing one network hop from
+the per-chunk latency budget.
+"""
+
 import json
 import requests
 from config import TTS_WITH_BLENDSHAPES_REALTIME_API 

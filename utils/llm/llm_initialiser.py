@@ -1,5 +1,14 @@
 #utils\llm\llm_initialiser.py
 
+"""
+System bootstrap for the conversational pipeline.
+
+Initialises directories, the LiveLink socket and PyLiveLinkFace
+interface, conversation history, the chunk and audio queues, and the
+TTS / audio-face / default-animation worker threads. Returns a single
+dictionary of handles consumed by the front-end.
+"""
+
 from threading import Thread
 from queue import Queue
 

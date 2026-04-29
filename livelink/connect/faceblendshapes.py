@@ -1,5 +1,14 @@
 # faceblendshapes.py
 
+"""
+Index enum for every blendshape slot in the LiveLink Face packet.
+
+The first 51 entries match the ARKit standard; subsequent entries
+carry tongue, head pose and eye pose. The trailing emotion logits
+(61--67) are not part of the LiveLink wire format -- they are model
+outputs consumed downstream by the body-emote system.
+"""
+
 from enum import Enum
 
 class FaceBlendShape(Enum):

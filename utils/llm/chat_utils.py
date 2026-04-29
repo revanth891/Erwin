@@ -1,7 +1,12 @@
 # utils/chat_utils.py
-# This software is licensed under a **dual-license model**
-# For individuals and businesses earning **under $1M per year**, this software is licensed under the **MIT License**
-# Businesses or organizations with **annual revenue of $1,000,000 or more** must obtain permission to use this software commercially.
+"""
+Rolling and full conversation-history persistence.
+
+Maintains two views of the conversation log: the rolling history fed
+back into the LLM as context, and the full history kept on disk for
+audit. Per-character `ai_id` variants store separate logs when the
+front-end drives multiple personas.
+"""
 
 import os
 import json

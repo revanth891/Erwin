@@ -1,3 +1,8 @@
+"""
+Helpers for writing WAV files (with PCM normalisation) used by the
+data-capture pathway and the chat-logging code.
+"""
+
 import soundfile as sf       # Alternative to librosa for loading audio
 import wave
 import io

@@ -1,3 +1,12 @@
+"""
+Tkinter terminal-style front-end for ERWIN.
+
+Hosts the user input field, spawns the Flask audio-to-face backend as a
+child process on launch, and delegates each conversation turn to a
+worker thread so the user interface stays responsive while the LLM,
+TTS and animation pipelines run in the background.
+"""
+
 import tkinter as tk
 from threading import Thread
 import pygame

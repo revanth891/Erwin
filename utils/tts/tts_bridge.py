@@ -1,3 +1,13 @@
+"""
+Dispatch layer between text chunks and audio bytes.
+
+Reads chunks off `chunk_queue`, calls the configured TTS engine
+(local Kokoro, ElevenLabs, or a combined audio + blendshapes
+endpoint), pairs the resulting audio with face frames from the
+ML backend, and pushes (audio_bytes, facial_data) tuples onto
+`audio_queue` for playback.
+"""
+
 from utils.erwin.multi_part_return import get_tts_with_blendshapes
 from utils.erwin.erwin_api_connect import send_audio_to_erwin
 from utils.tts.local_tts import call_local_tts 

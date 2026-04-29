@@ -1,3 +1,9 @@
+"""
+Loads recorded animation CSVs (typically captured from Apple's
+Live Link Face app) into the per-frame blendshape arrays the
+default-animation loop expects.
+"""
+
 import os
 import pandas as pd
 

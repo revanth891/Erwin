@@ -1,4 +1,13 @@
 # config.py
+"""
+System-wide configuration for the ERWIN runtime.
+
+All endpoint URLs, provider toggles (LLM, TTS, vector DB, emotes) and
+per-turn tuning constants live here so other modules can stay free of
+environment-specific details. `get_llm_config()` returns a flat
+dictionary that the conversation loop consumes.
+"""
+
 import os
 
 USE_LOCAL_LLM = True

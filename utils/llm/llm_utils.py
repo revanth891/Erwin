@@ -1,3 +1,12 @@
+"""
+OpenAI-compatible streaming LLM client used by ERWIN.
+
+Provides streaming and non-streaming entry points that talk to
+OpenRouter (or any OpenAI-protocol endpoint). Tokens are forwarded to
+a `SentenceBuilder` which batches them into chunks consumable by the
+TTS bridge.
+"""
+
 import os
 import json
 from threading import Thread

@@ -1,0 +1,828 @@
+\documentclass[11pt,a4paper]{article}
+
+% ------------------------------------------------------------
+% Packages
+% ------------------------------------------------------------
+\usepackage[a4paper,
+            left=2.4cm,right=2.4cm,
+            top=2.6cm,bottom=2.6cm,
+            headheight=14pt,
+            headsep=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{listings}
+\usepackage{parskip}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{hyperref}
+
+% ------------------------------------------------------------
+% Hyperref styling
+% ------------------------------------------------------------
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=black!70!blue,
+    citecolor=black,
+    pdftitle={ERWIN: A Real-Time Conversational MetaHuman System},
+    pdfauthor={Revanth K (230545), Department of Chemistry, IIT Kanpur},
+    pdfsubject={Undergraduate Project Report}
+}
+
+% ------------------------------------------------------------
+% Section styling -- compact and clean
+% ------------------------------------------------------------
+\titleformat{\section}
+  {\normalfont\Large\bfseries}{\thesection}{0.7em}{}
+\titleformat{\subsection}
+  {\normalfont\large\bfseries}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}
+  {\normalfont\normalsize\bfseries\itshape}{\thesubsubsection}{0.5em}{}
+
+\titlespacing*{\section}{0pt}{2.4ex plus .6ex minus .2ex}{1.2ex plus .3ex}
+\titlespacing*{\subsection}{0pt}{1.8ex plus .5ex minus .2ex}{0.8ex plus .2ex}
+\titlespacing*{\subsubsection}{0pt}{1.2ex plus .4ex}{0.5ex plus .2ex}
+
+% ------------------------------------------------------------
+% Caption styling
+% ------------------------------------------------------------
+\captionsetup{font=small,labelfont={bf},textfont={it},
+              labelsep=period,skip=4pt,
+              margin=1.4cm}
+
+% ------------------------------------------------------------
+% Header / footer
+% ------------------------------------------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\footrulewidth}{0.3pt}
+\fancyhead[L]{\small\itshape ERWIN -- Conversational MetaHuman System}
+\fancyhead[R]{\small\itshape Revanth K, 230545}
+\fancyfoot[C]{\small\thepage}
+
+% ------------------------------------------------------------
+% Listings (code) styling
+% ------------------------------------------------------------
+\definecolor{codebg}{RGB}{246,246,240}
+\definecolor{coderule}{RGB}{210,210,200}
+\definecolor{codecomment}{RGB}{120,120,120}
+\lstset{
+    backgroundcolor=\color{codebg},
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    breakatwhitespace=true,
+    columns=fullflexible,
+    commentstyle=\color{codecomment}\itshape,
+    frame=single,
+    rulecolor=\color{coderule},
+    framerule=0.3pt,
+    aboveskip=4pt, belowskip=4pt,
+    xleftmargin=4pt, xrightmargin=4pt,
+    showstringspaces=false,
+    keepspaces=true,
+    upquote=true,
+}
+
+% ------------------------------------------------------------
+% List spacing -- tight, no big gaps
+% ------------------------------------------------------------
+\setlist[itemize]{topsep=4pt,itemsep=3pt,parsep=0pt,leftmargin=*}
+\setlist[enumerate]{topsep=4pt,itemsep=3pt,parsep=0pt,leftmargin=*}
+
+% ------------------------------------------------------------
+% Reduce paragraph skip slightly
+% ------------------------------------------------------------
+\setlength{\parskip}{6pt plus 2pt minus 1pt}
+\linespread{1.06}
+
+% ------------------------------------------------------------
+% Title page macros
+% ------------------------------------------------------------
+\newcommand{\titlefont}{\fontsize{24pt}{28pt}\selectfont}
+\newcommand{\subtitlefont}{\fontsize{14pt}{17pt}\selectfont}
+
+\begin{document}
+
+% ============================================================
+% TITLE PAGE
+% ============================================================
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+\vspace*{2.8cm}
+
+{\titlefont\bfseries ERWIN\par}
+\vspace{0.4cm}
+{\subtitlefont\itshape A Real-Time Conversational MetaHuman System\par}
+
+\vspace{1.2cm}
+\rule{0.7\textwidth}{0.4pt}\par
+\vspace{0.6cm}
+{\large Undergraduate Project Report\par}
+\vspace{0.4cm}
+\rule{0.7\textwidth}{0.4pt}\par
+
+\vspace{1.6cm}
+
+\begin{tabular}{rl}
+{\large\bfseries Author:}        & {\large Revanth K} \\[3pt]
+{\large\bfseries Roll number:}   & {\large 230545} \\[3pt]
+{\large\bfseries Department:}    & {\large Department of Chemistry} \\[3pt]
+{\large\bfseries Institute:}     & {\large Indian Institute of Technology, Kanpur} \\[3pt]
+{\large\bfseries Repository:}    & {\large \url{https://github.com/revanth891/Erwin}} \\
+\end{tabular}
+
+\vfill
+
+\begin{minipage}{0.86\textwidth}
+\noindent\textbf{Abstract.}\hspace{0.4em}
+ERWIN is an end-to-end, real-time conversational interface that drives
+a fully animated 3D MetaHuman character inside Unreal Engine from
+natural-language input. The system stitches together a streaming Large
+Language Model, a Text-to-Speech engine, an audio-to-face neural
+network, and the Unreal LiveLink protocol behind a queue-based
+asynchronous architecture, producing synchronised speech and facial
+animation at 60 frames per second. This report documents the design,
+implementation and engineering decisions that make ERWIN work, with an
+emphasis on the parts that were custom-built: the orchestration layer,
+the streaming pipeline, the LiveLink bridge, and a re-implementation of
+the audio-to-face Transformer architecture. The pretrained weights for
+the audio-to-face stage are taken from the open-source NEUROSYNC model
+published by ConvAI Tech under the MIT license; everything else has
+been written from scratch as part of this project.
+\end{minipage}
+
+\vspace{1.0cm}
+{\small Submitted: April 2026}
+\end{titlepage}
+
+% ============================================================
+% TOC
+% ============================================================
+\setcounter{tocdepth}{2}
+\tableofcontents
+\thispagestyle{fancy}
+\newpage
+
+% ============================================================
+% 1. INTRODUCTION
+% ============================================================
+\section{Introduction}
+
+Conversational AI has reached a level where a language model can convincingly
+carry a dialogue in plain text. The harder problem -- and the one this project
+addresses -- is doing it in a body. ERWIN is an attempt to wrap a streaming
+LLM in a real-time multimodal shell so the conversation feels embodied: the
+user types a message and a 3D MetaHuman character speaks the reply out loud,
+with mouth movement, eye blinks and head motion that match the audio.
+
+The motivation is twofold. First, conversational embodiment is a research
+area dominated by closed commercial stacks (notably ConvAI), and the
+engineering cost of a comparable open pipeline is non-trivial. Second,
+every component of such a pipeline is now individually available: open-weight
+LLMs, free TTS endpoints, Unreal MetaHumans, and -- recently -- open
+audio-to-face models. The contribution of this project is an integrated,
+working system that ties all of them together asynchronously so the latency
+budget per spoken turn fits within human conversational tolerance.
+
+The report is organised as follows. Section~\ref{sec:arch} sets out the
+high-level architecture. Section~\ref{sec:flow} walks through the lifecycle
+of a single conversational turn. Section~\ref{sec:sub} describes each
+subsystem (LLM, TTS, audio-to-face backend, LiveLink streamer) in detail.
+Section~\ref{sec:thread} covers the threading and queueing model that keeps
+the pipeline real-time. Section~\ref{sec:model} discusses the audio-to-face
+model. Section~\ref{sec:setup} is a hands-on guide for reproducing the system
+on a fresh machine. Section~\ref{sec:concl} concludes with evaluation
+observations and future work.
+
+\subsection{Goals}
+\begin{itemize}
+\item Build a working real-time speech and facial animation pipeline -- not
+just a demonstration -- on a single consumer-grade workstation.
+\item Keep the architecture modular so the LLM, TTS and audio-to-face
+backends can each be swapped without touching the other components.
+\item Achieve perceptible synchronisation between audio playback and facial
+movement at 60~FPS over UDP to Unreal Engine.
+\item Use only open-source or freely available models, and document
+everything so the pipeline is reproducible.
+\end{itemize}
+
+\subsection{Acknowledgement of pre-trained components}
+This project re-uses one external artefact: the pretrained weights of the
+audio-to-face neural network. The weights are taken from the open-source
+\emph{NEUROSYNC} model published by ConvAI Tech on Hugging Face
+(\url{https://huggingface.co/convaitech/NEUROSYNC}), and are distributed
+under the MIT license. ConvAI is a large organisation working on
+essentially the same problem (embodied conversational characters) using
+considerably more resources; ERWIN can be read as a cheaper, fully
+re-implementable approximation of that same idea, achievable on a single
+GPU.
+
+Everything else in the repository -- the orchestration layer, the streaming
+queue architecture, the TTS bridge, the LiveLink animation streamer, the
+Tkinter interface, the conversation memory layer, and a closer
+re-implementation of the model architecture in
+\texttt{utils/model/model.py} -- is original work for this project.
+
+The full source code is hosted at
+\url{https://github.com/revanth891/Erwin} and is the canonical reference
+for this report; every file path quoted in the sections that follow can be
+opened in that repository.
+
+% ============================================================
+% 2. ARCHITECTURE
+% ============================================================
+\section{System Architecture}\label{sec:arch}
+
+ERWIN is split into two cooperating processes that run on the same machine.
+The \textbf{application layer} hosts the user interface, the LLM client,
+the TTS bridge, and the LiveLink streamer. The \textbf{ML backend} is a
+small Flask service that owns the audio-to-face model and exposes a single
+\texttt{/audio\_to\_blendshapes} endpoint. The application spawns the
+backend automatically on launch (\texttt{subprocess.Popen} in
+\texttt{erwin\_app.py}) so the user only has to start one program.
+
+Within the application, work flows through two queues: a
+\emph{chunk\_queue} that carries short text fragments produced by the
+streaming LLM, and an \emph{audio\_queue} that carries pre-rendered audio
+together with its corresponding facial-animation frames. A worker thread
+sits at each queue, so the slow stages (LLM, TTS, audio-to-face) overlap
+with the playback stage -- by the time the speaker finishes uttering chunk
+$n$, chunk $n+1$ has already been synthesised and animated.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\textwidth]{_report_figs/fig_pipeline.png}
+\caption{End-to-end ERWIN pipeline, from user text to MetaHuman speech and
+animation. Orange = compute; blue = orchestration; green = ML backend;
+red = output devices.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Configuration surface}
+All system-wide flags live in \texttt{config.py}. The important toggles are:
+
+\begin{itemize}
+\item \textbf{USE\_LOCAL\_LLM / USE\_STREAMING} -- pick between a local
+Llama API and OpenRouter, and toggle token streaming.
+\item \textbf{USE\_LOCAL\_AUDIO} -- switch between a local TTS server and
+ElevenLabs.
+\item \textbf{USE\_COMBINED\_ENDPOINT} -- when true, the bridge uses a
+single API call that returns both audio and blendshapes; otherwise audio
+and blendshapes are fetched in two calls.
+\item \textbf{USE\_VECTOR\_DB} -- enable a JSON-backed cosine-similarity
+memory store that injects relevant past turns into the system prompt.
+\item \textbf{ENABLE\_EMOTE\_CALLS} -- when true, the worker sends
+\emph{startspeaking}/\emph{stopspeaking} tokens over a separate socket to
+drive Unreal body animation in tandem with the face.
+\end{itemize}
+
+\FloatBarrier
+% ============================================================
+% 3. FLOW
+% ============================================================
+\section{The Lifecycle of a Conversation Turn}\label{sec:flow}
+
+This section walks through what happens between the user pressing
+\emph{Enter} and the MetaHuman finishing its sentence. The numbering
+matches the labels in Figure~\ref{fig:pipeline}.
+
+\subsection{Phase 1 -- Input capture and context assembly}
+When the user submits text in the Tkinter terminal (\texttt{erwin\_app.py}),
+the interface thread immediately delegates to a worker thread to keep the
+window responsive. \texttt{turn\_processing.py} takes over and constructs a
+system prompt by concatenating the base persona string with the current UTC
+timestamp (and, if \emph{USE\_VECTOR\_DB} is enabled, with the top-$k$ most
+similar past exchanges retrieved by cosine similarity over text embeddings).
+
+Because the user might interrupt a previous answer mid-sentence, the
+function also flushes both queues and stops any currently-playing pygame
+audio. This gives the new turn a clean pipeline.
+
+\subsection{Phase 2 -- LLM streaming and chunking}
+The LLM client lives in \texttt{utils/llm/llm\_utils.py} and is
+OpenAI-API-compatible, so the same code drives both OpenRouter (default) and
+any local server that speaks the OpenAI protocol. Streaming is on by
+default: tokens arrive one by one and are pushed into a
+\texttt{token\_queue}.
+
+A separate \emph{SentenceBuilder} consumes the token queue and emits
+\emph{chunks} -- text segments that are short enough to synthesise quickly
+but long enough to sound natural. A chunk is emitted whenever a
+sentence-ending punctuation mark is seen, or when the running token count
+crosses \texttt{FLUSH\_TOKEN\_COUNT}. Each chunk is pushed into
+\texttt{chunk\_queue}.
+
+\subsection{Phase 3 -- Text-to-Speech}
+The TTS bridge (\texttt{utils/tts/tts\_bridge.py}) dequeues chunks and
+routes them to the configured engine: a local server (such as Kokoro,
+exposed at \texttt{LOCAL\_TTS\_URL}), ElevenLabs, or -- if
+\emph{USE\_COMBINED\_ENDPOINT} is set -- a single endpoint that returns
+audio and blendshapes together. The output is raw WAV bytes.
+
+If the combined endpoint is not used, the bridge then sends the audio bytes
+to the ML backend's \texttt{/audio\_to\_blendshapes} route and pairs the
+resulting facial-data array with the audio. The (audio, blendshapes) tuple
+is enqueued into \texttt{audio\_queue}.
+
+\subsection{Phase 4 -- Audio-to-Face inference}
+On the ML backend (\texttt{erwin\_all\_in\_one.py}), the request body is
+the raw audio. The handler decodes it with \texttt{librosa}, resamples to
+88.2~kHz and runs the feature extractor described in Section~\ref{sec:sub}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\textwidth]{_report_figs/fig_features.png}
+\caption{Turning a voice clip into something the model can read. The audio
+is cleaned up, sliced into 60 tiny snippets per second, and each snippet is
+summarised by two simple questions -- \emph{which sound is it} and
+\emph{how is it being spoken}. Those summaries are what the model actually
+reads.}
+\label{fig:features}
+\end{figure}
+
+The 256-D feature stream is windowed into overlapping chunks of 128 frames
+and passed through the Seq2Seq Transformer, which predicts a 68-dimensional
+blendshape vector for every input frame. The chunks are linearly blended
+across their 32-frame overlap to remove seams, ease-in/ease-out factors are
+applied to the first and last 0.1--0.2~s of speech, and the indices that
+correspond to involuntary motion (eye blinks, head pose) are explicitly
+zeroed so they can be driven by the idle animation layer instead.
+
+\subsection{Phase 5 -- Synchronised playback}
+The audio-face worker (\texttt{utils/audio\_face\_workers.py}) now has both
+the audio bytes and a 60-FPS array of blendshape vectors for the current
+chunk. It calls \texttt{run\_audio\_animation}, which:
+
+\begin{enumerate}
+\item Loads the audio into pygame and starts playback.
+\item Runs an idle-to-speech blend-in over the first 0.3--0.5~s, with a
+faster easing curve for jaw and mouth shapes and a slower curve for the
+remaining face.
+\item Fires the encoded LiveLink frames over UDP to
+\texttt{127.0.0.1:11111} at exactly $1/60$~s intervals; if the system is
+running late the streamer drops frames instead of falling behind, so audio
+and animation never desynchronise.
+\item Performs the symmetric blend-out back to the idle face when the
+chunk finishes.
+\end{enumerate}
+
+\FloatBarrier
+% ============================================================
+% 4. SUBSYSTEMS
+% ============================================================
+\section{Subsystems in Detail}\label{sec:sub}
+
+\subsection{Repository layout}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.94\textwidth]{_report_figs/fig_repo.png}
+\caption{Repository module map. The boundaries between subsystems match
+the package boundaries in the source tree.}
+\label{fig:repo}
+\end{figure}
+
+\subsection{Frontend application -- erwin\_app.py}
+The frontend is a deliberately minimal Tkinter window. Its only job is to
+host the entry box and start the backend. On construction it spawns the
+Flask backend with \texttt{subprocess.Popen}, kicks off
+\texttt{initialize\_system()} on a worker thread, and disables the entry
+until initialisation finishes. The disabled state is important -- the LLM
+warm-up call, LiveLink socket and default-animation thread all need to be
+ready before the first chunk lands in the audio queue.
+
+\subsection{Conversation orchestration}
+\texttt{utils/llm/turn\_processing.py} is the core control loop. The
+significant design choices are:
+
+\begin{itemize}
+\item \textbf{Flush versus wait-until-idle.}  The \emph{flush} flag
+determines whether a new turn cancels the previous one (true, default) or
+waits for it to finish (false). The default lets the user interrupt
+naturally.
+\item \textbf{System message rebuild per turn.}  The system prompt is
+regenerated every turn so the model always knows the current time, and so
+the vector-DB lookup can be re-run against the latest user input.
+\item \textbf{History saving.}  After the LLM returns, both the rolling
+history (used as model context) and the full history (kept as a chat log)
+are persisted to disk. If a per-character ID is supplied, the histories
+are stored under separate files.
+\end{itemize}
+
+\subsection{TTS layer}
+Three TTS providers are wired up under \texttt{utils/tts/}.
+\texttt{local\_tts.py} talks to a generic local HTTP server such as Kokoro;
+\texttt{eleven\_labs.py} uses the ElevenLabs cloud API;
+\texttt{kokoro/kokoro\_api.py} wraps a Kokoro instance directly. The bridge
+chooses between them based on \emph{USE\_LOCAL\_AUDIO} and
+\emph{USE\_COMBINED\_ENDPOINT}.
+
+All three return raw WAV bytes, which is the contract the rest of the
+system relies on. This makes adding a new TTS backend trivial -- drop in
+another wrapper that returns bytes.
+
+\subsection{ML backend -- erwin\_all\_in\_one.py}
+The backend is a single-file Flask application to keep deployment friction
+low. On import it loads the model state-dict from
+\texttt{utils/model/model.pth}, builds the Seq2Seq module with the
+configured dimensions, optionally converts to \texttt{float16} if a CUDA
+GPU with cuDNN is available, and binds to \texttt{127.0.0.1:5000}. The
+single route accepts raw audio bytes and runs feature extraction
+$\rightarrow$ inference $\rightarrow$ smoothing, then returns a JSON list
+of blendshape vectors.
+
+\begin{lstlisting}
+@app.route('/audio_to_blendshapes', methods=['POST'])
+def audio_to_blendshapes_route():
+    audio_bytes = request.data
+    facial = generate_facial_data_from_bytes(
+        audio_bytes, blendshape_model, device, config)
+    return jsonify({'blendshapes': facial.tolist()})
+\end{lstlisting}
+
+\subsection{LiveLink streamer}
+Unreal Engine's LiveLink Face protocol expects a fixed-size UDP packet
+carrying a header, a frame number, a sub-frame, and the 61 standard
+blendshape values plus head and eye pose.
+\texttt{livelink/connect/pylivelinkface.py} implements the wire format;
+\texttt{livelink/send\_to\_unreal.py} drives it.
+
+The streamer pre-encodes every frame for the chunk before playback starts.
+This shifts CPU work out of the time-critical loop and means the loop body
+is only a sleep and a \texttt{socket.sendall}. Frame timing is enforced by
+computing the expected wall-clock for each frame from the start of
+playback, rather than by sleeping for a fixed $16.67$~ms; this prevents
+drift over long utterances.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\textwidth]{_report_figs/fig_blendshapes.png}
+\caption{Per-frame output of the model. Indices 0--50 are the ARKit
+blendshapes used by Unreal's MetaHuman face rig. Indices 51--60 are
+tongue and head/eye pose. Indices 61--67 are emotion logits, used
+downstream for body-language emotes.}
+\label{fig:blends}
+\end{figure}
+
+\subsection{Memory layer}
+\texttt{utils/vector\_db/vector\_db.py} is a JSON-backed vector store with
+a 768-dimensional embedding space (1536 if the OpenAI embedding endpoint
+is selected instead). Cosine similarity is used for retrieval. The store
+is intentionally small and self-contained: each turn is appended after
+generation, and at retrieval time the top-$k$ entries are concatenated
+into a \emph{Related Memory:} block at the end of the system prompt,
+capped at 4000 characters so it never crowds out the current user
+message.
+
+\FloatBarrier
+% ============================================================
+% 5. THREADING
+% ============================================================
+\section{Threading and Real-Time Constraints}\label{sec:thread}
+
+ERWIN runs five long-lived threads inside the application process: the
+Tkinter interface thread, an LLM streaming thread spawned per turn, the
+TTS worker, the audio-face worker, and the default-animation thread that
+drives the idle face when nobody is speaking. They communicate exclusively
+through the two queues introduced earlier. The ML backend runs in its own
+process, so the Python GIL is never a bottleneck for inference.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\textwidth]{_report_figs/fig_queues.png}
+\caption{Threading and queue topology. Yellow boxes are queues; blue,
+orange, green and red boxes are threads grouped by responsibility.}
+\label{fig:queues}
+\end{figure}
+
+The latency-critical path is the time from the user pressing \emph{Enter}
+to the first audio sample being heard. By streaming the LLM and starting
+TTS as soon as the first chunk is ready, this latency is dominated by the
+TTS engine rather than by any single end-to-end operation.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{_report_figs/fig_latency.png}
+\caption{Indicative per-chunk latency budget. Audio-to-face inference and
+LiveLink dispatch are negligible compared to LLM and TTS; the pipeline is
+designed so that the LLM and TTS for chunk $n+1$ overlap with playback of
+chunk $n$.}
+\label{fig:latency}
+\end{figure}
+
+\FloatBarrier
+% ============================================================
+% 6. MODEL
+% ============================================================
+\section{The Audio-to-Face Model}\label{sec:model}
+
+\subsection{Origin of the weights}
+The pretrained checkpoint used at runtime is the open-source \emph{NEUROSYNC}
+model from ConvAI Tech, hosted at
+\url{https://huggingface.co/convaitech/NEUROSYNC} and licensed under MIT.
+NEUROSYNC is itself the open release of an internal audio-to-face system
+used by ConvAI for embodied conversational characters. ERWIN's contribution
+at this layer is not the weights but the integration -- wrapping the model
+in a Flask service, building the feature pipeline that feeds it, smoothing
+its output, and synchronising the result with playback.
+
+This report deliberately keeps model-architecture exposition short, since
+the architectural credit goes to ConvAI. The relevant facts for this report
+are: the input dimension is 256, the hidden dimension is 1024, there are
+8 encoder layers and 8 decoder layers, each with 16 attention heads using
+Rotary Positional Embeddings (RoPE), and the output is a 68-dimensional
+vector per audio frame.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{_report_figs/fig_model.png}
+\caption{How the model works, in plain language. The encoder reads through
+the whole audio and figures out what is being said and how. The decoder
+turns that understanding into the specific face-shape numbers that drive
+the MetaHuman, one set every $1/60$ of a second.}
+\label{fig:model}
+\end{figure}
+
+\subsection{Closer recreation in utils/model/model.py}
+Alongside the working pipeline, this project includes a closer
+re-implementation of the model architecture in
+\texttt{utils/model/model.py}. The file mirrors the structure of the
+pretrained model -- RoPE-augmented multi-head attention, feed-forward
+sublayers with $4\times$ expansion, encoder/decoder with residual
+connections and layer normalisation, and an output linear projection --
+and is the version that would be retrained from scratch in a longer
+follow-up. It is written entirely as part of this project and is the more
+readable reference for anyone trying to understand or extend the
+architecture.
+
+\subsection{Training data}
+Training is out of scope for this report, but the data pipeline that would
+be needed for it is straightforward: any video of a human speaker that
+comes paired with frame-level ARKit blendshape values can be used. The
+most accessible source is Apple's \emph{Live Link Face} iPhone application,
+which records the audio plus the ARKit blendshape stream from the
+TrueDepth camera at 60~FPS and saves them in time-aligned files. A few
+hours of recording from a single subject already gives enough paired
+(audio, blendshape) frames to fine-tune a model of this size; that is the
+intended next step beyond this project.
+
+\FloatBarrier
+% ============================================================
+% 7. SETUP
+% ============================================================
+\section{Setup Guide}\label{sec:setup}
+
+This section is written so that a reader with no prior context can clone
+the repository, install everything, and have a MetaHuman talking back to
+them. The instructions assume Windows~11 with an NVIDIA GPU because that
+is what the project was developed on, but the Python side is
+platform-agnostic. Linux and macOS work for everything except Unreal
+Engine MetaHuman rendering, which is best supported on Windows.
+
+\subsection{Prerequisites}
+\begin{itemize}
+\item \textbf{Operating system.}  Windows 10 or 11 (recommended), or
+Linux/macOS for the Python pipeline alone.
+\item \textbf{GPU.}  Any NVIDIA GPU with 4~GB or more VRAM and CUDA~11.8
+or newer. CPU-only also works but inference is roughly $5\times$ slower.
+\item \textbf{Python.}  3.10 or 3.11 (3.11 was used during development).
+\item \textbf{Git} for cloning the repository.
+\item \textbf{FFmpeg} on the system PATH -- required by \emph{librosa} and
+\emph{pydub} to decode audio.
+\item \textbf{Unreal Engine~5.3 or newer} with the \emph{MetaHuman} and
+\emph{Live Link} plugins enabled. Skip this if only the audio side is
+needed.
+\item \textbf{An LLM API key} -- either an OpenRouter key (the free tier
+suffices) or a local Llama server. Setup for both is described below.
+\item \textbf{A TTS provider} -- either an ElevenLabs API key, or a local
+TTS server such as Kokoro running on port 8000.
+\end{itemize}
+
+\subsection{Step 1 -- Clone the repository}
+The project is hosted at \url{https://github.com/revanth891/Erwin}.
+\begin{lstlisting}
+git clone https://github.com/revanth891/Erwin.git erwin
+cd erwin
+\end{lstlisting}
+
+\subsection{Step 2 -- Create a Python environment}
+A virtual environment is strongly recommended so the dependencies do not
+collide with the system Python.
+\begin{lstlisting}
+python -m venv venv
+
+# Windows:
+venv\Scripts\activate
+
+# Linux / macOS:
+source venv/bin/activate
+
+python -m pip install --upgrade pip
+\end{lstlisting}
+
+\subsection{Step 3 -- Install Python dependencies}
+The base requirements are listed in \texttt{requirements.txt}. PyTorch and
+Flask are deliberately not pinned there because their correct versions
+depend on the local CUDA setup; install them separately.
+
+\begin{lstlisting}
+# Project dependencies
+pip install -r requirements.txt
+
+# Audio + ML stack
+pip install librosa flask numpy
+
+# PyTorch with CUDA 12.1 (most modern NVIDIA GPUs)
+pip install torch --index-url https://download.pytorch.org/whl/cu121
+
+# Or PyTorch CPU-only (slower but no GPU needed)
+pip install torch --index-url https://download.pytorch.org/whl/cpu
+\end{lstlisting}
+
+If FFmpeg warnings appear when starting the application, install FFmpeg
+from \url{https://ffmpeg.org} and add the \texttt{bin} directory to the
+system PATH.
+
+\subsection{Step 4 -- Download the pre-trained audio-to-face model}
+The model weights are hosted by ConvAI Tech on Hugging Face under the MIT
+license. They are not bundled with this repository because they are large;
+\texttt{*.pth} files are listed in \texttt{.gitignore}.
+
+Download the checkpoint from \url{https://huggingface.co/convaitech/NEUROSYNC/tree/main},
+rename it to \texttt{model.pth}, and place it at
+\texttt{utils/model/model.pth}. The Flask backend in
+\texttt{erwin\_all\_in\_one.py} loads the file from this exact path on
+startup.
+
+\subsection{Step 5 -- Configure API keys and endpoints}
+All system-wide settings live in \texttt{config.py}. The most common
+configuration uses OpenRouter for the LLM and ElevenLabs for the TTS.
+
+\subsubsection{LLM provider}
+\begin{itemize}
+\item \textbf{Cloud (recommended for first run).}  Set
+\texttt{USE\_LOCAL\_LLM = False} and put the OpenRouter key in the
+\texttt{OPENROUTER\_API\_KEY} environment variable, or edit it directly in
+\texttt{config.py}. A free key is available at
+\url{https://openrouter.ai/keys}.
+\item \textbf{Local Llama.}  Set \texttt{USE\_LOCAL\_LLM = True} and run a
+local OpenAI-compatible server on port 5050. The repository ships starter
+scripts in \texttt{utils/llm/local\_api/} that wrap Llama~3.1 and~3.2.
+\end{itemize}
+
+\subsubsection{TTS provider}
+\begin{itemize}
+\item \textbf{ElevenLabs (cloud).}  Set \texttt{USE\_LOCAL\_AUDIO = False}
+and export \texttt{ELEVEN\_LABS\_API\_KEY} as an environment variable.
+Pick a voice name in \texttt{DEFAULT\_VOICE\_NAME}.
+\item \textbf{Local TTS.}  Set \texttt{USE\_LOCAL\_AUDIO = True}. A local
+TTS server must be running on the URL configured by
+\texttt{LOCAL\_TTS\_URL} (default \url{http://127.0.0.1:8000}). Kokoro is
+included as a wrapper in \texttt{utils/tts/kokoro/}; any TTS that returns
+WAV bytes from a JSON POST will work.
+\end{itemize}
+
+\subsubsection{Optional features}
+\begin{itemize}
+\item \textbf{Vector-DB memory.}  Set \texttt{USE\_VECTOR\_DB = True} and
+run an embedding server on \texttt{EMBEDDING\_LOCAL\_SERVER\_URL} (or set
+\texttt{USE\_OPENAI\_EMBEDDING = True} to use OpenAI embeddings instead).
+\item \textbf{Body emotes.}  Set \texttt{ENABLE\_EMOTE\_CALLS = True}. An
+emote socket listener should be running on \texttt{EMOTE\_SERVER\_PORT =
+7777}. The \emph{startspeaking} and \emph{stopspeaking} tokens drive body
+language in Unreal in tandem with the lip-sync.
+\end{itemize}
+
+\subsection{Step 6 -- Set up Unreal Engine and the MetaHuman}
+Skip this section if only the audio pipeline is required. To see the
+MetaHuman talk, follow these steps once.
+
+\begin{enumerate}
+\item Install Unreal Engine~5.3 or newer through the Epic Games Launcher.
+\item Create a new blank Unreal project. Open
+\emph{Edit~$\rightarrow$~Plugins}, search for \textbf{Live Link} and
+\textbf{MetaHuman}, enable both, and restart the editor.
+\item Open \emph{Quixel Bridge} from inside Unreal, browse the MetaHuman
+library, pick any character and download to the project.
+\item Drag the MetaHuman blueprint into the scene. Select it, scroll to
+the \emph{LiveLink} properties on the face skeletal-mesh component, and
+tick \textbf{Use ARKit Face}.
+\item Open \emph{Window~$\rightarrow$~Live Link}. Click
+\textbf{+ Source $\rightarrow$ Message Bus Source $\rightarrow$
+LiveLinkFace}. The source name does not matter; what matters is that
+Unreal is now listening on UDP port 11111 of localhost -- which is the
+port ERWIN sends to.
+\item Press \textbf{Play} in the editor. The MetaHuman is now ready to
+receive blendshape packets.
+\end{enumerate}
+
+\subsection{Step 7 -- Run ERWIN}
+Once everything above is configured, the application launches itself. It
+spawns the Flask ML backend as a child process, so only one command is
+needed:
+
+\begin{lstlisting}
+python erwin_app.py
+\end{lstlisting}
+
+A black terminal-style Tkinter window opens. Wait until the status line
+reads \emph{[SYSTEM] Ready! Chat with ERWIN.} -- this can take 10--20
+seconds the first time because the model has to load onto the GPU and the
+LLM connection is being warmed up. Type a message in the entry field,
+press \textbf{Enter}, and ERWIN should speak through the speakers while
+the MetaHuman lip-syncs in Unreal.
+
+\subsection{Step 8 -- Verify the pipeline}
+If the MetaHuman does not move on the first message, isolate the failing
+stage by checking each component independently.
+
+\begin{itemize}
+\item \textbf{Flask backend reachable?}  Open
+\url{http://127.0.0.1:5000/audio_to_blendshapes} in a browser; a
+method-not-allowed message confirms the route is alive.
+\item \textbf{LLM responding?}  The terminal window prints streaming
+tokens as the model talks. No tokens means the LLM key is wrong or the
+local server is down.
+\item \textbf{TTS working?}  The system prints \emph{TTS generation
+failed} if the TTS endpoint is unreachable. Check API key or local server.
+\item \textbf{LiveLink connection?}  In Unreal's \emph{Live Link} window,
+the source should show a green tick when ERWIN is sending. If it stays
+grey, Unreal is not bound to UDP 11111 -- recreate the LiveLinkFace
+source.
+\item \textbf{Audio plays but face does not move?}  The blendshape packets
+are reaching UDP 11111 but the MetaHuman blueprint is not subscribed.
+Re-tick \emph{Use ARKit Face} on the face component.
+\end{itemize}
+
+\subsection{Troubleshooting}
+\begin{itemize}
+\item \textbf{CUDA out of memory.}  Set \texttt{use\_half\_precision =
+True} in the \texttt{config} dictionary at the top of
+\texttt{erwin\_all\_in\_one.py}. This halves the model VRAM footprint.
+\item \textbf{FFmpeg not found.}  Install FFmpeg, restart the terminal,
+and re-run.
+\item \textbf{Port 5000 already in use.}  Terminate the previous backend
+process (Task Manager, or \texttt{lsof -i :5000} on Linux/macOS) and
+relaunch.
+\item \textbf{OpenRouter rate-limited.}  The free tier has a per-minute
+cap. Either upgrade or switch to a local LLM by toggling
+\texttt{USE\_LOCAL\_LLM}.
+\item \textbf{Audio plays but blendshapes are silent.}  Most often the
+\texttt{model.pth} file is missing. Re-download to
+\texttt{utils/model/model.pth}.
+\end{itemize}
+
+% ============================================================
+% 8. CONCLUSION
+% ============================================================
+\section{Conclusion and Future Work}\label{sec:concl}
+
+ERWIN demonstrates that a fully embodied conversational character -- voice,
+face, body language -- can be built end-to-end with open-source components
+on a single workstation. The non-trivial engineering effort is not in any
+individual component but in the orchestration: streaming the LLM so that
+TTS can start early, decoupling TTS from inference with a queue,
+pre-encoding LiveLink frames to keep the playback loop tight, and
+gracefully handling interruption.
+
+The natural directions for follow-up work are: (i) replacing the
+pretrained NEUROSYNC weights with a from-scratch model trained on iPhone
+Live Link Face captures of a target speaker, so the resulting MetaHuman
+matches that speaker's idiolect; (ii) folding the TTS step into the model
+itself, eliminating the audio round-trip; and (iii) replacing the
+text-driven Tkinter window with a microphone-driven loop so the system is
+fully voice-to-voice.
+
+% ============================================================
+% 9. REFERENCES
+% ============================================================
+\section*{References and Acknowledgements}
+\addcontentsline{toc}{section}{References and Acknowledgements}
+
+\begin{itemize}
+\item Source repository for this project:
+\url{https://github.com/revanth891/Erwin}.
+\item ConvAI Tech, \emph{NEUROSYNC: Audio-to-Face model.}
+\url{https://huggingface.co/convaitech/NEUROSYNC}. MIT License. (Pretrained
+weights used by this project.)
+\item Apple, \emph{Live Link Face} iOS application. (Suggested
+training-data source.)
+\item Epic Games, \emph{MetaHuman} and \emph{LiveLink} protocols, Unreal
+Engine.
+\item OpenAI / OpenRouter -- LLM streaming protocol used by the
+conversation layer.
+\item \emph{librosa}, \emph{PyTorch}, \emph{Flask}, \emph{pygame} -- core
+software dependencies.
+\end{itemize}
+
+\end{document}

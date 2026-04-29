@@ -1,5 +1,14 @@
 # blending_anims.py
 
+"""
+Blend-in / blend-out frame generation.
+
+Produces the short transition frames between the idle face and a
+speaking chunk. Jaw and mouth shapes ease faster than the rest of
+the face so the visemes onset crisply while the brows and cheeks
+settle gently.
+"""
+
 import time
 import numpy as np
 from typing import List, Set

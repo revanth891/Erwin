@@ -1,3 +1,8 @@
+"""
+Microphone capture utilities used during data collection and the
+voice-to-voice prototype loop.
+"""
+
 import io
 import pyaudio
 import numpy as np

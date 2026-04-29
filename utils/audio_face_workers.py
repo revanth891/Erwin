@@ -1,8 +1,13 @@
 # utils/audio_face_workers.py
-# This software is licensed under a **dual-license model**
-# For individuals and businesses earning **under $1M per year**, this software is licensed under the **MIT License**
-# Businesses or organizations with **annual revenue of $1,000,000 or more** must obtain permission to use this software commercially.
 
+"""
+Worker that pulls (audio, facial_data) tuples off `audio_queue` and
+drives synchronised playback.
+
+Sends the optional `startspeaking`/`stopspeaking` body emotes,
+delegates the actual frame streaming to `run_audio_animation`, and
+honours back-pressure so the queue cannot run dry mid-utterance.
+"""
 
 import os
 from threading import Lock

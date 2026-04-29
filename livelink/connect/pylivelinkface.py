@@ -1,5 +1,12 @@
 # pylivelinkface.py 
 
+"""
+PyLiveLinkFace -- minimal Python implementation of Epic's LiveLink
+Face wire format. One packet per frame carries a header, frame and
+sub-frame numbers, and the 61 standard blendshape values plus head
+and eye pose.
+"""
+
 from __future__ import annotations
 
 from collections import deque

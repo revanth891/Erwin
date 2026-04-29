@@ -1,6 +1,11 @@
-# This software is licensed under a **dual-license model**
-# For individuals and businesses earning **under $1M per year**, this software is licensed under the **MIT License**
-# Businesses or organizations with **annual revenue of $1,000,000 or more** must obtain permission to use this software commercially.
+"""
+Stream-to-chunk batching for the LLM output.
+
+Consumes a queue of LLM tokens and emits coherent text chunks short
+enough to synthesise quickly but long enough to read naturally. A new
+chunk is emitted on sentence-ending punctuation or when the running
+token count exceeds the configured flush threshold.
+"""
 
 import re
 import string

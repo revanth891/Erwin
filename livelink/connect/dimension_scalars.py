@@ -1,3 +1,9 @@
+"""
+Per-blendshape scaling factors applied before the values reach the
+LiveLink packet. Used to dampen or amplify particular shapes when a
+captured rig over- or under-articulates them.
+"""
+
 from typing import List
 from livelink.connect.faceblendshapes import FaceBlendShape
 

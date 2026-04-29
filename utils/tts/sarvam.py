@@ -1,3 +1,10 @@
+"""
+Sarvam TTS client.
+
+Alternative cloud TTS for Indian languages, conforming to the same
+WAV-bytes contract as the other providers.
+"""
+
 import requests
 import base64
 import os

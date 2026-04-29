@@ -1,6 +1,11 @@
-# This software is licensed under a **dual-license model**
-# For individuals and businesses earning **under $1M per year**, this software is licensed under the **MIT License**
-# Businesses or organizations with **annual revenue of $1,000,000 or more** must obtain permission to use this software commercially.
+"""
+JSON-backed vector store with cosine-similarity retrieval.
+
+Each turn is appended after generation; at query time the top-k most
+similar past entries are concatenated into the system prompt under
+a `Related Memory:` heading, capped so it cannot crowd out the
+current user message.
+"""
 
 import os
 import json

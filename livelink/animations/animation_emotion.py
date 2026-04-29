@@ -1,3 +1,8 @@
+"""
+Lookup table mapping emotion logit indices to corresponding idle /
+fidget animation files, used when `ENABLE_EMOTE_CALLS` is on.
+"""
+
 from livelink.connect.faceblendshapes import FaceBlendShape
 import numpy as np
 

@@ -1,3 +1,10 @@
+"""
+HTTP client for the audio-to-face backend.
+
+Sends raw audio bytes to `/audio_to_blendshapes` and parses the
+returned JSON into a list of per-frame blendshape vectors.
+"""
+
 import requests
 import json
 from config import ERWIN_API_KEY, ERWIN_REMOTE_URL, ERWIN_LOCAL_URL

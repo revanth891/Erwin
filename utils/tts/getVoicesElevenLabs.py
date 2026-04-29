@@ -1,3 +1,9 @@
+"""
+Tiny helper that lists the voices available on the configured
+ElevenLabs account. Useful when picking a value for
+`DEFAULT_VOICE_NAME`.
+"""
+
 import requests
 
 XI_API_KEY = "YOURAPIKEY"

@@ -1,3 +1,11 @@
+"""
+Filesystem helpers used across the codebase.
+
+Ensures the chat-log and generated directories exist on startup, and
+writes generated audio + blendshape captures to disk for later
+playback.
+"""
+
 import os
 import shutil
 import wave

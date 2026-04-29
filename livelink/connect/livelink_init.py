@@ -1,6 +1,10 @@
-# This software is licensed under a **dual-license model**
-# For individuals and businesses earning **under $1M per year**, this software is licensed under the **MIT License**
-# Businesses or organizations with **annual revenue of $1,000,000 or more** must obtain a to use this software commercially.
+"""
+Bootstrap helpers for the LiveLink connection.
+
+Opens the UDP socket bound to `127.0.0.1:11111` (the port Unreal
+Engine's *Live Link Face* source listens on) and creates a
+`PyLiveLinkFace` instance pre-zeroed across all 61 blendshape slots.
+"""
 
 # # livelink_init.py
 

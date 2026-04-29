@@ -1,3 +1,10 @@
+"""
+Tiny socket client that pushes named emote tokens (e.g.
+`startspeaking`, `stopspeaking`) over TCP to the Unreal-side
+listener. Decoupled from the LiveLink stream so body language can
+be driven independently of the face.
+"""
+
 import socket
 from config import EMOTE_SERVER_ADDRESS, EMOTE_SERVER_PORT
 

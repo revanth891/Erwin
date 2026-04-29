@@ -1,3 +1,11 @@
+"""
+Synchronised audio + facial-data playback.
+
+Loads the audio into pygame, pre-encodes the LiveLink packets for the
+chunk, and ticks the two streams together so the lip-sync stays
+frame-accurate over long utterances.
+"""
+
 from threading import Thread, Event, Lock
 import numpy as np
 import random

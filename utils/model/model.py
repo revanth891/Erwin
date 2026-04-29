@@ -1,5 +1,12 @@
-# This code is licensed under the Creative Commons Attribution-NonCommercial 4.0 International License.
-# For more details, visit: https://creativecommons.org/licenses/by-nc/4.0/
+"""
+Architectural reimplementation of the audio-to-face Seq2Seq model.
+
+Mirrors the structure used by the pretrained NEUROSYNC checkpoint:
+a multi-head-attention encoder with Rotary Positional Embeddings,
+a cross-attention decoder, and a final linear projection to the
+68-dimensional blendshape space. This file is kept as a clean
+reference for anyone retraining the model from scratch.
+"""
 
 import torch
 import torch.nn as nn

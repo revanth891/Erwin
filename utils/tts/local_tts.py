@@ -1,4 +1,11 @@
 # utils/local_tts.py
+"""
+HTTP client for a local TTS server.
+
+Issues a JSON POST to `LOCAL_TTS_URL` and returns raw WAV bytes.
+Any TTS server that speaks this contract (e.g. Kokoro) plugs in.
+"""
+
 import requests
 
 from config import LOCAL_TTS_URL

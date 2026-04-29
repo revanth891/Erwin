@@ -1,3 +1,10 @@
+"""
+Helpers for generating multi-part LLM responses.
+
+Wraps the streaming client to assemble structured outputs that the
+front-end uses for character handoff and emote scripting.
+"""
+
 # import requests
 # from threading import Thread
 # from queue import Queue

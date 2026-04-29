@@ -1,5 +1,14 @@
 # utils/llm/turn_processing.py
 
+"""
+Per-turn conversation orchestration.
+
+Builds the system prompt for the next turn (optionally pulling memory
+from the vector DB), flushes any in-flight chunks, streams the LLM
+response into the chunk queue, and persists the rolling/full chat
+history. The single function `process_turn` is the heart of the loop.
+"""
+
 import time
 import pygame
 from datetime import datetime, timezone

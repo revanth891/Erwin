@@ -1,3 +1,12 @@
+"""
+Idle face animation loop.
+
+Plays a pre-recorded animation in the background whenever no chunk is
+active so the MetaHuman never freezes to a neutral pose. Speaking
+frames are blended on top of this stream at the start and end of
+every utterance.
+"""
+
 import time
 import socket
 import pandas as pd

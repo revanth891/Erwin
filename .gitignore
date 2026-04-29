@@ -18,3 +18,17 @@ generated/
 # Large model files
 *.pth
 *.model
+
+# Editor / scratch
+.claude/
+.vscode/
+.idea/
+
+# LaTeX build artefacts
+*.aux
+*.log
+*.out
+*.toc
+*.fdb_latexmk
+*.fls
+*.synctex.gz

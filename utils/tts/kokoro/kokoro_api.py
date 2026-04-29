@@ -1,3 +1,12 @@
+"""
+Local Flask wrapper around the Kokoro TTS pipeline.
+
+Exposes `/generate_speech` (text -> WAV bytes) and
+`/synthesize_and_blendshapes` (text -> WAV + 60 FPS blendshapes via
+the audio-to-face backend in a single round trip). Trims silence and
+applies a short fade so chunk boundaries are inaudible.
+"""
+
 from io import BytesIO
 import numpy as np
 import soundfile as sf
@@ -7,9 +16,7 @@ from threading import Thread, Lock
 
 app_kokoro = Flask("kokoro_app")
 
-#  make sure you do this  : pip install -q kokoro>=0.8.2 soundfile
-
-# https://huggingface.co/hexgrad/Kokoro-82M APACHE LICENCE http://www.apache.org/licenses/LICENSE-2.0 
+# Requires the Kokoro TTS package: `pip install -q kokoro>=0.8.2 soundfile`.
 
 # Initialize the Kokoro pipeline with American English ('a').
 # Adjust lang_code and voice as needed.
